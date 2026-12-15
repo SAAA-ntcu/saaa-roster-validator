@@ -1,4 +1,4 @@
-name: Release Windows Portable
+name: Release Cross-Platform
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release tag (e.g. v1.0.0; leave blank to use v<package.json version>)'
+        description: 'Release tag (e.g. v1.0.1; leave blank to use v<package.json version>)'
         required: false
         type: string
 
@@ -15,9 +15,25 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
-    name: Build & Publish Windows Portable EXE
-    runs-on: windows-latest
+  build:
+    name: Build (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            dist_cmd: npm run dist:win
+            artifact_glob: release/*.exe
+          - os: macos-latest
+            platform: mac
+            dist_cmd: npm run dist:mac
+            artifact_glob: release/*.dmg
+          - os: ubuntu-latest
+            platform: linux
+            dist_cmd: npm run dist:linux
+            artifact_glob: release/*.AppImage
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,70 +53,97 @@ jobs:
       - name: Run unit tests
         run: npm test
 
-      - name: Build Windows portable executable
-        run: npm run dist
+      - name: Build installer (${{ matrix.platform }})
+        run: ${{ matrix.dist_cmd }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
-      - name: Generate SHA-256 checksums and release notes
-        shell: pwsh
-        run: |
-          $exeFiles = @(Get-ChildItem -Path "release" -Filter "*.exe" -File)
-          if ($exeFiles.Count -eq 0) {
-            throw "No portable .exe artifact found under release/"
-          }
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.platform }}
+          path: ${{ matrix.artifact_glob }}
+          if-no-files-found: error
 
-          $hashes = foreach ($f in $exeFiles) {
-            $h = (Get-FileHash -Path $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-            "$h  $($f.Name)"
-          }
-          $sumPath = Join-Path "release" "SHA256SUMS.txt"
-          [System.IO.File]::WriteAllText($sumPath, ($hashes -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
+  publish:
+    name: Publish Cross-Platform Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-          $pkg = Get-Content -Raw "package.json" | ConvertFrom-Json
-          $tag = "${{ inputs.tag_name }}".Trim()
-          if (-not $tag) {
-            if ("${{ github.ref_type }}" -eq "tag") {
-              $tag = "${{ github.ref_name }}"
-            } else {
-              $tag = "v$($pkg.version)"
-            }
-          }
-          Add-Content -Path $env:GITHUB_ENV -Value "RELEASE_TAG=$tag" -Encoding UTF8
+      - name: Download all platform installers
+        uses: actions/download-artifact@v4
+        with:
+          path: dist-artifacts
+          merge-multiple: true
 
-          $exeName = $exeFiles[0].Name
-          $noteLines = @(
-            "## 學力檢測名冊檢核工具 $tag",
-            "",
-            "### 下載與使用說明（Windows 免安裝可攜版）",
-            "- 下載下方 **$exeName**，雙擊即可離線執行（不需安裝 Node.js 或任何執行環境）。",
-            "- **100% 本機離線運算**：所有名冊資料與學生個人資料皆僅在您的電腦本機處理，不會上傳至任何伺服器。",
-            "- **Windows SmartScreen 首次開啟提示**：由於本工具未購買商用程式碼簽章憑證，首次執行時 Windows Defender 可能會顯示「已保護您的電腦」，請點選 **「其他資訊」→「仍要執行」** 即可正常開啟。",
-            "",
-            "### 免下載選擇：GitHub Pages 網頁離線版",
-            "- 若暫時無法執行 .exe（或使用 macOS / Linux），可直接開啟網頁版：https://saaa-ntcu.github.io/saaa-roster-validator/",
-            "- 網頁版同樣採用瀏覽器 Web Worker **100% 本機離線運算**，檔案絕不會上傳伺服器。",
-            "",
-            "### 檔案完整性校驗（SHA-256）",
-            '```text',
-            ($hashes -join "`n"),
-            '```'
-          )
-          [System.IO.File]::WriteAllText("release_notes.md", ($noteLines -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
-
-      - name: Publish GitHub Release
-        shell: pwsh
+      - name: Generate SHA-256 checksums and publish Release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
         run: |
-          $tag = $env:RELEASE_TAG
-          $assets = @(Get-ChildItem -Path "release" -Filter "*.exe" -File | ForEach-Object { $_.FullName })
-          $assets += (Resolve-Path "release/SHA256SUMS.txt").Path
+          set -euo pipefail
 
-          gh release view $tag --repo "${{ github.repository }}" *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag @assets --repo "${{ github.repository }}" --clobber
-            gh release edit $tag --repo "${{ github.repository }}" --title "學力檢測名冊檢核工具 $tag" --notes-file "release_notes.md"
-          } else {
-            gh release create $tag @assets --repo "${{ github.repository }}" --title "學力檢測名冊檢核工具 $tag" --notes-file "release_notes.md"
-          }
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="$(echo "$INPUT_TAG" | xargs)"
+          if [ -z "$TAG" ]; then
+            if [ "$REF_TYPE" = "tag" ]; then
+              TAG="$REF_NAME"
+            else
+              TAG="v$VERSION"
+            fi
+          fi
+
+          rm -f dist-artifacts/SHA256SUMS.txt
+          (cd dist-artifacts && LC_ALL=C ls -1 | xargs sha256sum > ../SHA256SUMS.txt)
+          mv SHA256SUMS.txt dist-artifacts/SHA256SUMS.txt
+
+          CHECKSUMS="$(cat dist-artifacts/SHA256SUMS.txt)"
+          cat > release_notes.md <<EOF
+          ## 學力檢測名冊檢核工具 $TAG
+
+          ### 跨平台離線桌面版下載（100% 本機離線運算，名冊與學生個資絕不上傳）
+
+          | 作業系統 | 架構 / 說明 | 檔案 |
+          | :--- | :--- | :--- |
+          | **Windows** | 免安裝可攜版 (x64) | \`saaa-roster-validator-$VERSION-win-portable.exe\` |
+          | **macOS** | Apple Silicon (M1–M4) | \`saaa-roster-validator-$VERSION-mac-arm64.dmg\` |
+          | **macOS** | Intel Mac | \`saaa-roster-validator-$VERSION-mac-x64.dmg\` |
+          | **Linux** | AppImage 免安裝 (x64) | \`saaa-roster-validator-$VERSION-linux-x64.AppImage\` |
+
+          ### 首次開啟指引（未購買付費商業簽章憑證之防呆提醒）
+          - **Windows**：首次開啟若出現 Windows Defender SmartScreen「已保護您的電腦」，請點選 **「其他資訊」→「仍要執行」**。
+          - **macOS**：首次開啟若顯示「無法驗證開發者」或無法開啟，請前往 **「系統設定 → 隱私權與安全性 → 仍要打開」**，或在拖入 Applications 後執行一次終端機指令移除隔離屬性：
+            \`\`\`bash
+            xattr -cr "/Applications/學力檢測名冊檢核工具.app"
+            \`\`\`
+          - **Linux**：賦予執行權限後即可雙擊或於終端機啟動：
+            \`\`\`bash
+            chmod +x saaa-roster-validator-$VERSION-linux-x64.AppImage
+            \`\`\`
+
+          ### 免下載選擇：GitHub Pages 網頁離線版
+          - 不想下載安裝檔時，可直接於瀏覽器開啟：**https://saaa-ntcu.github.io/saaa-roster-validator/**
+          - 同樣採用瀏覽器 Web Worker **100% 本機離線運算**，名冊檔案絕不上傳伺服器。
+
+          ### 檔案完整性校驗（SHA-256）
+          \`\`\`text
+          $CHECKSUMS
+          \`\`\`
+          EOF
+
+          # Strip the 10-space heredoc indentation cleanly
+          sed -i 's/^          //' release_notes.md
+
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist-artifacts/* --repo "$REPO" --clobber
+            gh release edit "$TAG" --repo "$REPO" --title "學力檢測名冊檢核工具 $TAG" --notes-file release_notes.md
+          else
+            gh release create "$TAG" dist-artifacts/* --repo "$REPO" --title "學力檢測名冊檢核工具 $TAG" --notes-file release_notes.md
+          fi

@@ -2,20 +2,26 @@
 
 [![CI](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/ci.yml/badge.svg)](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/ci.yml)
 [![Deploy GitHub Pages](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/pages.yml/badge.svg)](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/pages.yml)
-[![Release Windows Portable](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/release.yml/badge.svg)](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/release.yml)
+[![Release Cross-Platform](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/release.yml/badge.svg)](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/release.yml)
 
-專為學力檢測作業設計的離線檢核工具（Electron + React + TypeScript + Tailwind CSS），用於檢核**受測學生名冊**與**校管理者 Email 列表**，並支援**跨檔核對**、**依年級分割**與**多校檔案合併**。
+專為學力檢測作業設計的跨平台離線檢核工具（Electron + React + TypeScript + Tailwind CSS），支援 **Windows / macOS / Linux 桌面版**與 **純瀏覽器離線網頁版**，用於檢核**受測學生名冊**與**校管理者 Email 列表**，並提供**跨檔核對**、**依年級分割**與**多校檔案合併**。
 
-> **100% 本機離線運算**：無論是 Windows 桌面版或 GitHub Pages 網頁版，所有名冊資料與學生個人資料皆僅在您的裝置記憶體／背景執行緒內處理，**絕不會將任何檔案或個資上傳至網路伺服器**。
+> **100% 本機離線運算**：無論是桌面版或 GitHub Pages 網頁版，所有名冊資料與學生個人資料皆僅在您的裝置記憶體／背景執行緒內處理，**絕不會將任何檔案或個資上傳至網路伺服器**。
 
 ## 立即使用
 
-| 使用方式 | 適用對象與特色 | 連結 |
+| 使用方式 | 適用平台 / 格式 | 連結 |
 | :--- | :--- | :--- |
-| **🌐 網頁免安裝離線版** | 免下載安裝，開啟即用（Chrome / Edge / macOS / Windows 皆可）；多檔匯出自動打包 `.zip` | [**開啟 GitHub Pages 網頁版**](https://saaa-ntcu.github.io/saaa-roster-validator/) |
-| **💾 Windows 免安裝可攜版** | 單檔 `.exe`，直接讀寫本機資料夾、批次匯出大量檔案與快速開啟輸出資料夾 | [**前往 Releases 下載 `.exe`**](https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest) |
+| **🌐 網頁免安裝離線版** | 任何瀏覽器（Chrome / Edge / Safari / Firefox）免下載即用 | [**開啟 GitHub Pages 網頁版**](https://saaa-ntcu.github.io/saaa-roster-validator/) |
+| **🪟 Windows 桌面版** | 免安裝可攜版 `win-portable.exe`（x64） | [**前往 Releases 下載**](https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest) |
+| **🍎 macOS 桌面版** | Apple Silicon (`mac-arm64.dmg`) / Intel (`mac-x64.dmg`) | [**前往 Releases 下載**](https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest) |
+| **🐧 Linux 桌面版** | 免安裝 `linux-x64.AppImage` | [**前往 Releases 下載**](https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest) |
 
-> **Windows SmartScreen 首次開啟提示**：由於可攜版 `.exe` 未購買商用程式碼簽章憑證，首次執行若出現 Windows Defender 提示「已保護您的電腦」，請點選 **「其他資訊」→「仍要執行」** 即可使用（可於 Releases 頁面比對 `SHA256SUMS.txt` 確認檔案雜湊一致）。
+> **首次開啟系統安全性提示（未購買商用簽章憑證之說明）**
+> - **Windows**：若出現 Windows Defender SmartScreen「已保護您的電腦」，請點選 **「其他資訊」→「仍要執行」**。
+> - **macOS**：若顯示「無法驗證開發者」，請前往 **「系統設定 → 隱私權與安全性 → 仍要打開」**，或於拖入「應用程式」後在終端機執行一次 `xattr -cr "/Applications/學力檢測名冊檢核工具.app"`。
+> - **Linux**：下載後執行 `chmod +x saaa-roster-validator-*.AppImage` 即可直接啟動。
+> - 可於每次 Releases 頁面比對 `SHA256SUMS.txt` 確認檔案完整性。
 
 ## 核心功能模式
 
@@ -44,7 +50,7 @@
 
 ## 開發與建置指令
 
-```powershell
+```bash
 # 安裝套件
 npm install
 
@@ -61,6 +67,8 @@ npm test
 # 建置 Electron 與 Web 產物
 npm run build
 
-# 打包 Windows 免安裝可攜版 (.exe)
-npm run dist
+# 打包各平台桌面安裝檔
+npm run dist:win     # Windows 可攜版 .exe
+npm run dist:mac     # macOS Apple Silicon + Intel .dmg
+npm run dist:linux   # Linux x64 .AppImage
 ```

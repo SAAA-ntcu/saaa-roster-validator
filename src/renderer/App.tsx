@@ -333,7 +333,7 @@ export default function App() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition"
             >
               <Download className="w-3.5 h-3.5" />
-              Windows 免安裝版
+              下載桌面離線版
             </a>
           )}
           <button

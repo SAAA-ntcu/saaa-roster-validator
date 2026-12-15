@@ -373,6 +373,14 @@ function registerIpcHandlers() {
   );
 
   ipcMain.handle('shell:showItemInFolder', (_event, targetPath: string) => {
+    try {
+      if (fs.existsSync(targetPath) && fs.statSync(targetPath).isDirectory()) {
+        void shell.openPath(targetPath);
+        return;
+      }
+    } catch {
+      // Fallback to showItemInFolder
+    }
     shell.showItemInFolder(targetPath);
   });
 }

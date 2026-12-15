@@ -16,6 +16,8 @@ body:
       label: 使用版本／環境
       options:
         - Windows 免安裝可攜版 (.exe)
+        - macOS 桌面版 (Apple Silicon / Intel .dmg)
+        - Linux 桌面版 (.AppImage)
         - GitHub Pages 網頁離線版
         - 本機開發環境 (npm run dev)
     validations:
