@@ -1,13 +1,26 @@
 # 學力檢測名冊檢核工具 (`saaa-roster-validator`)
 
-專為學力檢測作業設計的離線桌面應用程式（Electron + React + TypeScript + Tailwind CSS），用於檢核**受測學生名冊**與**校管理者 Email 列表**，並支援**跨檔核對**、**依年級分割**與**多校檔案合併**。
+[![CI](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/ci.yml/badge.svg)](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/ci.yml)
+[![Deploy GitHub Pages](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/pages.yml/badge.svg)](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/pages.yml)
+[![Release Windows Portable](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/release.yml/badge.svg)](https://github.com/SAAA-ntcu/saaa-roster-validator/actions/workflows/release.yml)
 
-> **100% 本機離線運算**：所有名冊資料與學生個人資料皆於本機處理與背景執行緒運算，不會將任何檔案或個資上傳至網路。
+專為學力檢測作業設計的離線檢核工具（Electron + React + TypeScript + Tailwind CSS），用於檢核**受測學生名冊**與**校管理者 Email 列表**，並支援**跨檔核對**、**依年級分割**與**多校檔案合併**。
+
+> **100% 本機離線運算**：無論是 Windows 桌面版或 GitHub Pages 網頁版，所有名冊資料與學生個人資料皆僅在您的裝置記憶體／背景執行緒內處理，**絕不會將任何檔案或個資上傳至網路伺服器**。
+
+## 立即使用
+
+| 使用方式 | 適用對象與特色 | 連結 |
+| :--- | :--- | :--- |
+| **🌐 網頁免安裝離線版** | 免下載安裝，開啟即用（Chrome / Edge / macOS / Windows 皆可）；多檔匯出自動打包 `.zip` | [**開啟 GitHub Pages 網頁版**](https://saaa-ntcu.github.io/saaa-roster-validator/) |
+| **💾 Windows 免安裝可攜版** | 單檔 `.exe`，直接讀寫本機資料夾、批次匯出大量檔案與快速開啟輸出資料夾 | [**前往 Releases 下載 `.exe`**](https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest) |
+
+> **Windows SmartScreen 首次開啟提示**：由於可攜版 `.exe` 未購買商用程式碼簽章憑證，首次執行若出現 Windows Defender 提示「已保護您的電腦」，請點選 **「其他資訊」→「仍要執行」** 即可使用（可於 Releases 頁面比對 `SHA256SUMS.txt` 確認檔案雜湊一致）。
 
 ## 核心功能模式
 
 1. **學生名冊檢核**：獨立檢核受測學生名冊（A–U 欄），支援單檔或多校批次掃描。
-2. **校管理者 Email 檢核**：獨立檢核校管理者聯繫表（A–E 欄＋公務網域與學校名稱檢核），支援多校批次處理。
+2. **校管理者 Email 檢核**：獨立檢核管理者名單（A–E 欄＋公務網域與學校名稱檢核），支援多校批次處理。
 3. **名冊 ↔ Email 跨檔核對**：同時核對學生名冊與校管理者 Email（支援同檔雙工作表或分開兩份檔案），確認涵蓋度與學校對應一致性。
 4. **依年級分割**：將混年級檔案（單檔或多檔）依年級（3–8 年級）切割輸出，保留結構並可自動排除隱藏列。
 5. **多校檔案合併**：將多校分開的名冊檔案合併為依年級分檔或單一合併彙整檔，支援加註來源檔名與可選的校管理者 Email 去重合併。
@@ -27,7 +40,7 @@
 
 - **一鍵修正中心**：支援學校代碼／座號前導零補回、測驗科目轉大寫、移除隱藏字元，以及「一鍵改選資優並刪除特殊生」。
 - **標色退件匯出**：直接透過高效能 OpenXML 寫入器輸出 `.xlsx`，自動在錯誤／警告儲存格標色（紅／黃底），附加狀態說明欄並於首頁建立 `檢核總覽` 工作表。
-- **檔案鎖定保護**：若目標檔案正被 Excel 開啟（`EBUSY`），提供友善中文提示或於批次／資料夾匯出時自動重新命名避免中斷。
+- **檔案鎖定保護（桌面版）**：若目標檔案正被 Excel 開啟（`EBUSY`），提供友善中文提示或於批次／資料夾匯出時自動重新命名避免中斷。
 
 ## 開發與建置指令
 
@@ -35,14 +48,19 @@
 # 安裝套件
 npm install
 
-# 啟動開發模式（Vite + Electron）
+# 啟動桌面版開發模式（Vite + Electron）
 npm run dev
+
+# 啟動純網頁版預覽（僅渲染層）
+npx vite
 
 # 型別檢查與單元測試
 npm run typecheck
 npm test
 
-# 建置與打包 Windows 可攜版執行檔
+# 建置 Electron 與 Web 產物
 npm run build
+
+# 打包 Windows 免安裝可攜版 (.exe)
 npm run dist
 ```

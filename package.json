@@ -52,6 +52,9 @@
       "target": [
         "portable"
       ]
+    },
+    "portable": {
+      "artifactName": "saaa-roster-validator-${version}-win-portable.exe"
     }
   }
 }

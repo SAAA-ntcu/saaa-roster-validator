@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Download,
   FileDown,
   FolderOpen,
   GitCompare,
@@ -91,6 +92,8 @@ export default function App() {
   const [isExporting, setIsExporting] = useState(false);
   const [lastExportPath, setLastExportPath] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+
+  const isWebMode = Boolean(window.api.isWebMode);
 
   useEffect(() => {
     void (async () => {
@@ -217,7 +220,11 @@ export default function App() {
           setBatchExportMsg(`批次匯出失敗：${res.error}`);
         } else if (res.outputDir) {
           setBatchExportDir(res.outputDir);
-          setBatchExportMsg(`已批次匯出 ${res.exportedCount ?? targets.length} 份標色退件版`);
+          setBatchExportMsg(
+            isWebMode
+              ? `已批次打包下載 ${res.exportedCount ?? targets.length} 份標色退件版（${res.outputDir}）`
+              : `已批次匯出 ${res.exportedCount ?? targets.length} 份標色退件版`
+          );
         }
       }
     } finally {
@@ -310,23 +317,38 @@ export default function App() {
               </span>
             </div>
             <p className="text-[11px] text-slate-500">
-              離線桌面版 · 支援學生名冊與校管理者 Email 分離／批次檢核、一鍵修正與標色退件匯出
+              {isWebMode
+                ? '網頁離線版 · 100% 瀏覽器本地運算，名冊檔案絕不上傳伺服器'
+                : '離線桌面版 · 支援學生名冊與校管理者 Email 分離／批次檢核、一鍵修正與標色退件匯出'}
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowConfig((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-            showConfig
-              ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
-          {showConfig ? '隱藏檢核設定' : '開啟檢核設定'}
-        </button>
+        <div className="flex items-center gap-2">
+          {isWebMode && (
+            <a
+              href="https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Windows 免安裝版
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowConfig((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+              showConfig
+                ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            {showConfig ? '隱藏檢核設定' : '開啟檢核設定'}
+          </button>
+        </div>
       </header>
 
       {/* Body */}
@@ -583,7 +605,7 @@ export default function App() {
               {batchExportMsg && (
                 <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 flex items-center justify-between gap-2 text-xs text-emerald-800 font-medium">
                   <span>{batchExportMsg}</span>
-                  {batchExportDir && (
+                  {batchExportDir && !isWebMode && (
                     <button
                       type="button"
                       onClick={() => void window.api.showItemInFolder(batchExportDir)}

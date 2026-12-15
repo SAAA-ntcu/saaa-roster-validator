@@ -115,7 +115,9 @@ export const DropZone: React.FC<DropZoneProps> = ({
                   {fileName}
                 </div>
                 <div className="text-[11px] text-slate-500 truncate" title={selectedFilePath ?? ''}>
-                  {selectedFilePath}
+                  {selectedFilePath?.startsWith('browser://')
+                    ? '已載入本機瀏覽器記憶體（不上傳伺服器）'
+                    : selectedFilePath}
                 </div>
               </>
             ) : (

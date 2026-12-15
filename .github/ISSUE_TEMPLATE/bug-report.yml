@@ -1,0 +1,43 @@
+name: 程式錯誤回報（Bug Report）
+description: 回報介面卡頓、檔案讀取／匯出失敗、標色錯誤或按鈕異常
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **⚠️ 個資安全警告（請務必遵守）**
+        > 本專案為公開 Repository。**切勿在附件上傳含真實學生名冊的 `.xlsx` 檔案，或貼上任何真實學生姓名與身分證字號**。若需附圖，請將個資欄位馬賽克或改用假資料重現後再截圖。
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 使用版本／環境
+      options:
+        - Windows 免安裝可攜版 (.exe)
+        - GitHub Pages 網頁離線版
+        - 本機開發環境 (npm run dev)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本號或瀏覽器資訊
+      placeholder: 例如：v1.0.0 或 Chrome 131 / Windows 11
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重現步驟與錯誤訊息
+      description: 請描述操作步驟（例如使用哪個分頁、單檔或多檔批次、顯示的錯誤文字）。
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 預期結果 vs 實際結果
+    validations:
+      required: true

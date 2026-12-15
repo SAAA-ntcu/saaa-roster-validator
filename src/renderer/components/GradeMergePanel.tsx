@@ -456,7 +456,7 @@ export const GradeMergePanel: React.FC<GradeMergePanelProps> = ({
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      {exportResponse.outputDir && (
+                      {exportResponse.outputDir && !window.api.isWebMode && (
                         <button
                           type="button"
                           onClick={() => void window.api.showItemInFolder(exportResponse.outputDir!)}

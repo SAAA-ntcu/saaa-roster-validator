@@ -28,14 +28,16 @@ export const ExportBar: React.FC<ExportBarProps> = ({
         {lastExportPath ? (
           <div className="flex items-center gap-2 text-emerald-700 font-medium">
             <span>已匯出標色退件版：{lastExportPath.split(/[\\/]/).pop()}</span>
-            <button
-              type="button"
-              onClick={() => onOpenFolder(lastExportPath)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-semibold transition cursor-pointer"
-            >
-              <FolderOpen className="w-3.5 h-3.5" />
-              開啟檔案位置
-            </button>
+            {!window.api.isWebMode && (
+              <button
+                type="button"
+                onClick={() => onOpenFolder(lastExportPath)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-semibold transition cursor-pointer"
+              >
+                <FolderOpen className="w-3.5 h-3.5" />
+                開啟檔案位置
+              </button>
+            )}
           </div>
         ) : exportError ? (
           <span className="text-rose-600 font-medium">匯出失敗：{exportError}</span>

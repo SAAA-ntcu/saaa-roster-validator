@@ -218,14 +218,16 @@ export const LeadingZeroFixBanner: React.FC<LeadingZeroFixBannerProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void window.api.showItemInFolder(savedInfo.outputPath)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white border border-emerald-200 hover:bg-emerald-100 font-semibold cursor-pointer"
-            >
-              <FolderOpen className="w-3.5 h-3.5" />
-              開啟位置
-            </button>
+            {!window.api.isWebMode && (
+              <button
+                type="button"
+                onClick={() => void window.api.showItemInFolder(savedInfo.outputPath)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white border border-emerald-200 hover:bg-emerald-100 font-semibold cursor-pointer"
+              >
+                <FolderOpen className="w-3.5 h-3.5" />
+                開啟位置
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onReloadFixedFile(savedInfo.outputPath, savedInfo.target)}

@@ -7,75 +7,21 @@ import type {
   TaskProgress,
   ValidationConfig,
 } from '../shared/types';
-import { ParsedRow, ParsedWorkbook, readWorkbookData } from './excelReader';
+import { ParsedWorkbook, readWorkbookData } from './excelReader';
 import { FastRowSpec, STYLE_ID, writeFastXlsxSafe } from './fastXlsxWriter';
+import {
+  type CollectedRosterItem,
+  EMAIL_COL_WIDTHS,
+  getRowCellTrimmed,
+  normalizeGradeBucket,
+  ROSTER_COL_WIDTHS,
+  sanitizeFilePrefix,
+  sortGradeBuckets,
+  STANDARD_EMAIL_HEADERS,
+  STANDARD_ROSTER_HEADERS,
+} from './gradeSplitterMergerCore';
 
-export const STANDARD_ROSTER_HEADERS = [
-  '縣市',
-  '學校所屬區域(鄉鎮區)',
-  '學校代碼',
-  '學校名稱',
-  '分校註記',
-  '測驗科目代碼',
-  '年級',
-  '班級代碼',
-  '班級名稱',
-  '座號',
-  '學生姓名',
-  '性別代碼',
-  '身分證\n字號',
-  '導師姓名',
-  '資賦優異',
-  '特殊生（成績不列入平均）',
-  '原住民子女',
-  '新住民子女',
-  '藝才班學生',
-  '體育班學生',
-  '非學校型態實驗教育者(在家教育)',
-];
-
-export const STANDARD_EMAIL_HEADERS = [
-  '學校代碼',
-  '學校名稱(含所屬鄉鎮區)',
-  '校管理者職稱',
-  '校管理者姓名',
-  '校管理Email',
-];
-
-const ROSTER_COL_WIDTHS = [
-  10, 18, 12, 22, 10, 12, 8, 10, 14, 8, 14, 10, 14, 12, 10, 22, 12, 12, 12, 12, 28, 24,
-];
-
-const EMAIL_COL_WIDTHS = [12, 26, 16, 16, 32];
-
-function toHalfWidthDigits(s: string): string {
-  return s.replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
-}
-
-export function normalizeGradeBucket(raw: string): { gradeKey: string; label: string } {
-  const norm = toHalfWidthDigits(raw).trim();
-  if (/^[1-9]$/.test(norm)) {
-    return { gradeKey: norm, label: `${norm}年級` };
-  }
-  return { gradeKey: 'UNKNOWN', label: '未填或異常年級' };
-}
-
-function sortBuckets<T extends { gradeKey: string }>(list: T[]): T[] {
-  return list.sort((a, b) => {
-    if (a.gradeKey === 'UNKNOWN' && b.gradeKey !== 'UNKNOWN') return 1;
-    if (b.gradeKey === 'UNKNOWN' && a.gradeKey !== 'UNKNOWN') return -1;
-    return Number(a.gradeKey) - Number(b.gradeKey);
-  });
-}
-
-function getRowCellTrimmed(row: ParsedRow, col: number): string {
-  return row.cells.get(col)?.trimmed ?? '';
-}
-
-function sanitizeFilePrefix(raw: string): string {
-  const cleaned = raw.replace(/[<>:"/\\|?*]/g, '_').trim();
-  return cleaned || '學力檢測名冊';
-}
+export { STANDARD_ROSTER_HEADERS, STANDARD_EMAIL_HEADERS, normalizeGradeBucket };
 
 export async function inspectFilesByGrade(
   filePaths: string[],
@@ -154,7 +100,7 @@ export async function inspectFilesByGrade(
     }
   }
 
-  const buckets: GradeBucketSummary[] = sortBuckets(
+  const buckets: GradeBucketSummary[] = sortGradeBuckets(
     [...bucketMap.entries()].map(([gradeKey, info]) => ({
       gradeKey,
       label: info.label,
@@ -172,11 +118,6 @@ export async function inspectFilesByGrade(
     buckets,
     fileErrors,
   };
-}
-
-interface CollectedRosterItem {
-  values: string[];
-  sourceFileName: string;
 }
 
 export async function exportFilesByGrade(
@@ -254,7 +195,7 @@ export async function exportFilesByGrade(
   const sortedBucketEntries = (
     options.mergeIntoSingleFile
       ? [...bucketRows.entries()].map(([gradeKey, info]) => ({ gradeKey, ...info }))
-      : sortBuckets([...bucketRows.entries()].map(([gradeKey, info]) => ({ gradeKey, ...info })))
+      : sortGradeBuckets([...bucketRows.entries()].map(([gradeKey, info]) => ({ gradeKey, ...info })))
   ).filter((b) => b.items.length > 0);
 
   const outputFiles: GradeExportOutputFile[] = [];

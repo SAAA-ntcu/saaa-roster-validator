@@ -1,0 +1,43 @@
+name: 格式異常回報／新增檢核規則
+description: 回報特定名冊欄位格式判斷誤報、漏報，或申請新增縣市教育網域與年度規則
+title: "[規則建議] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **⚠️ 個資安全警告（請務必遵守）**
+        > 本專案為公開 Repository。**切勿上傳真實學生名冊 Excel 檔案**，亦**切勿貼上真實學生姓名、身分證字號、生日、班級座號或聯絡電話**。請務必改用去識別化／虛構範例（如：`014701 太陽國小`、`王小明`、`A123456789`）說明。
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: 問題／需求類型
+      options:
+        - 名冊欄位格式誤報或漏報
+        - 校管理者 Email 公務網域補充
+        - 學校名稱關鍵字／教育部代碼比對問題
+        - 年度參數或新檢核規則建議
+        - 依年級分割／多校合併功能建議
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 規則或格式詳細說明
+      description: 請說明涉及的欄位（如：F 欄測驗科目、M 欄證號、Email 網域等）、現行行為與預期行為。
+      placeholder: |
+        例如：
+        - 涉及欄位：校管理者 Email（E 欄）
+        - 狀況：某縣市公務信箱網域 `@xx.edu.tw` 被標記為未知網域警告
+        - 建議：將 `@xx.edu.tw` 加入該縣市公務網域清單
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: 去識別化範例（選填）
+      description: 請只填寫虛構或完全去識別化的範例格式，切勿包含真實個資。

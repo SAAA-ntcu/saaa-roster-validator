@@ -295,7 +295,7 @@ export const GradeSplitPanel: React.FC<GradeSplitPanelProps> = ({
                       <span>已成功切割出 {exportResponse.files?.length ?? 0} 份年級名冊</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      {exportResponse.outputDir && (
+                      {exportResponse.outputDir && !window.api.isWebMode && (
                         <button
                           type="button"
                           onClick={() => void window.api.showItemInFolder(exportResponse.outputDir!)}

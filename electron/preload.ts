@@ -15,6 +15,7 @@ import type {
 } from '../src/shared/types';
 
 export interface DesktopApi {
+  isWebMode?: boolean;
   getPathForFile: (file: File) => string;
   loadConfig: () => Promise<ValidationConfig>;
   saveConfig: (config: ValidationConfig) => Promise<ValidationConfig>;

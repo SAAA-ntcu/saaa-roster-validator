@@ -1,0 +1,106 @@
+name: Release Windows Portable
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (e.g. v1.0.0; leave blank to use v<package.json version>)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build & Publish Windows Portable EXE
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build Windows portable executable
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Generate SHA-256 checksums and release notes
+        shell: pwsh
+        run: |
+          $exeFiles = @(Get-ChildItem -Path "release" -Filter "*.exe" -File)
+          if ($exeFiles.Count -eq 0) {
+            throw "No portable .exe artifact found under release/"
+          }
+
+          $hashes = foreach ($f in $exeFiles) {
+            $h = (Get-FileHash -Path $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($f.Name)"
+          }
+          $sumPath = Join-Path "release" "SHA256SUMS.txt"
+          [System.IO.File]::WriteAllText($sumPath, ($hashes -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
+
+          $pkg = Get-Content -Raw "package.json" | ConvertFrom-Json
+          $tag = "${{ inputs.tag_name }}".Trim()
+          if (-not $tag) {
+            if ("${{ github.ref_type }}" -eq "tag") {
+              $tag = "${{ github.ref_name }}"
+            } else {
+              $tag = "v$($pkg.version)"
+            }
+          }
+          Add-Content -Path $env:GITHUB_ENV -Value "RELEASE_TAG=$tag" -Encoding UTF8
+
+          $exeName = $exeFiles[0].Name
+          $noteLines = @(
+            "## 學力檢測名冊檢核工具 $tag",
+            "",
+            "### 下載與使用說明（Windows 免安裝可攜版）",
+            "- 下載下方 **$exeName**，雙擊即可離線執行（不需安裝 Node.js 或任何執行環境）。",
+            "- **100% 本機離線運算**：所有名冊資料與學生個人資料皆僅在您的電腦本機處理，不會上傳至任何伺服器。",
+            "- **Windows SmartScreen 首次開啟提示**：由於本工具未購買商用程式碼簽章憑證，首次執行時 Windows Defender 可能會顯示「已保護您的電腦」，請點選 **「其他資訊」→「仍要執行」** 即可正常開啟。",
+            "",
+            "### 免下載選擇：GitHub Pages 網頁離線版",
+            "- 若暫時無法執行 .exe（或使用 macOS / Linux），可直接開啟網頁版：https://saaa-ntcu.github.io/saaa-roster-validator/",
+            "- 網頁版同樣採用瀏覽器 Web Worker **100% 本機離線運算**，檔案絕不會上傳伺服器。",
+            "",
+            "### 檔案完整性校驗（SHA-256）",
+            '```text',
+            ($hashes -join "`n"),
+            '```'
+          )
+          [System.IO.File]::WriteAllText("release_notes.md", ($noteLines -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          $assets = @(Get-ChildItem -Path "release" -Filter "*.exe" -File | ForEach-Object { $_.FullName })
+          $assets += (Resolve-Path "release/SHA256SUMS.txt").Path
+
+          gh release view $tag --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --repo "${{ github.repository }}" --clobber
+            gh release edit $tag --repo "${{ github.repository }}" --title "學力檢測名冊檢核工具 $tag" --notes-file "release_notes.md"
+          } else {
+            gh release create $tag @assets --repo "${{ github.repository }}" --title "學力檢測名冊檢核工具 $tag" --notes-file "release_notes.md"
+          }

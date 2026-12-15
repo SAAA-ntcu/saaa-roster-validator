@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🌐 網頁免安裝離線版（GitHub Pages）
+    url: https://saaa-ntcu.github.io/saaa-roster-validator/
+    about: 直接在瀏覽器使用（100% 本地運算，檔案不上傳伺服器）
+  - name: 💾 下載 Windows 免安裝可攜版（GitHub Releases）
+    url: https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest
+    about: 下載最新單檔 .exe 執行檔
