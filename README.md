@@ -15,7 +15,7 @@
 | **🌐 網頁免安裝離線版** | 任何瀏覽器（Chrome / Edge / Safari / Firefox）免下載即用 | [**開啟 GitHub Pages 網頁版**](https://saaa-ntcu.github.io/saaa-roster-validator/) |
 | **🪟 Windows 桌面版** | 免安裝可攜版 `win-portable.exe`（x64） | [**前往 Releases 下載**](https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest) |
 | **🍎 macOS 桌面版** | Apple Silicon (`mac-arm64.dmg`) / Intel (`mac-x64.dmg`) | [**前往 Releases 下載**](https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest) |
-| **🐧 Linux 桌面版** | 免安裝 `linux-x64.AppImage` | [**前往 Releases 下載**](https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest) |
+| **🐧 Linux 桌面版** | 免安裝 `linux-x86_64.AppImage` | [**前往 Releases 下載**](https://github.com/SAAA-ntcu/saaa-roster-validator/releases/latest) |
 
 > **首次開啟系統安全性提示（未購買商用簽章憑證之說明）**
 > - **Windows**：若出現 Windows Defender SmartScreen「已保護您的電腦」，請點選 **「其他資訊」→「仍要執行」**。

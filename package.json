@@ -11,9 +11,9 @@
     "build": "npm run build:electron && npm run build:renderer",
     "dev": "npm run build:electron && concurrently \"vite\" \"wait-on http://localhost:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
     "dist": "npm run build && electron-builder --win portable",
-    "dist:win": "npm run build && electron-builder --win portable --x64",
-    "dist:mac": "npm run build && electron-builder --mac dmg --arm64 --x64",
-    "dist:linux": "npm run build && electron-builder --linux AppImage --x64"
+    "dist:win": "npm run build && electron-builder --win portable --x64 --publish never",
+    "dist:mac": "npm run build && electron-builder --mac dmg --arm64 --publish never && electron-builder --mac dmg --x64 --publish never",
+    "dist:linux": "npm run build && electron-builder --linux AppImage --x64 --publish never"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

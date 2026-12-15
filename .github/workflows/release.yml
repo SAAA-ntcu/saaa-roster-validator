@@ -115,7 +115,7 @@ jobs:
           | **Windows** | 免安裝可攜版 (x64) | \`saaa-roster-validator-$VERSION-win-portable.exe\` |
           | **macOS** | Apple Silicon (M1–M4) | \`saaa-roster-validator-$VERSION-mac-arm64.dmg\` |
           | **macOS** | Intel Mac | \`saaa-roster-validator-$VERSION-mac-x64.dmg\` |
-          | **Linux** | AppImage 免安裝 (x64) | \`saaa-roster-validator-$VERSION-linux-x64.AppImage\` |
+          | **Linux** | AppImage 免安裝 (x86_64) | \`saaa-roster-validator-$VERSION-linux-x86_64.AppImage\` |
 
           ### 首次開啟指引（未購買付費商業簽章憑證之防呆提醒）
           - **Windows**：首次開啟若出現 Windows Defender SmartScreen「已保護您的電腦」，請點選 **「其他資訊」→「仍要執行」**。
@@ -125,7 +125,7 @@ jobs:
             \`\`\`
           - **Linux**：賦予執行權限後即可雙擊或於終端機啟動：
             \`\`\`bash
-            chmod +x saaa-roster-validator-$VERSION-linux-x64.AppImage
+            chmod +x saaa-roster-validator-$VERSION-linux-x86_64.AppImage
             \`\`\`
 
           ### 免下載選擇：GitHub Pages 網頁離線版
